@@ -185,9 +185,6 @@
     <div class="hint">CLICK THE STAR OR PRESENTS TO DISCOVER MAGIC ✨</div>
 
     <div class="controls">
-        <button onclick="toggleLights()">💡 Lights</button>
-        <button onclick="shakeTree()">🎄 Shake Tree</button>
-        <button onclick="toggleSnow()">❄ Snow</button>
         <button onclick="toggleMusic()">🎵 Music</button>
         <button onclick="toggleDay()">🌙 Day / Night</button>
     </div>
@@ -212,6 +209,7 @@
         let particles = [];
         let audio = null;
         let musicOn = false;
+        const MUSIC_FILE = "Body to Body.mp3"; // Put your MP3 beside index.html or change this path
         let magicalLight = null;
         let starGlowUntil = 0;
         let giftOpened = false;
@@ -818,46 +816,24 @@
             sparkle(x, y, 18);
         });
 
-        // Original synthesized Christmas-style melody
+        // Play an MP3 file. Place the file beside index.html, or change MUSIC_FILE above.
         function toggleMusic() {
             if (musicOn) {
-                if (audio) audio.close();
-                audio = null;
+                if (audio) audio.pause();
                 musicOn = false;
                 return;
             }
 
-            audio = new (window.AudioContext || window.webkitAudioContext)();
-            if (audio.state === "suspended") audio.resume();
-            musicOn = true;
-
-            const notes = [523, 659, 784, 659, 587, 698, 880, 784];
-            let index = 0;
-
-            function playNote() {
-                if (!musicOn || !audio) return;
-
-                const osc = audio.createOscillator();
-                const gain = audio.createGain();
-
-                osc.type = "sine";
-                osc.frequency.value = notes[index % notes.length];
-
-                gain.gain.setValueAtTime(.0001, audio.currentTime);
-                gain.gain.exponentialRampToValueAtTime(.08, audio.currentTime + .04);
-                gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .35);
-
-                osc.connect(gain);
-                gain.connect(audio.destination);
-
-                osc.start();
-                osc.stop(audio.currentTime + .4);
-
-                index++;
-                setTimeout(playNote, 450);
+            if (!audio) {
+                audio = new Audio(MUSIC_FILE);
+                audio.loop = true;
             }
 
-            playNote();
+            audio.play().then(() => {
+                musicOn = true;
+            }).catch(() => {
+                showMessage("Music Unavailable", "Make sure your MP3 file is in the same folder as index.html and that the filename matches MUSIC_FILE.");
+            });
         }
 
         addEventListener("resize", resize);
